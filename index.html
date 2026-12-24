@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>DeepMyo-3D · Fibrosis Imaging Workstation</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%230d1724'/%3E%3Cpath d='M24 7l15 8.5v17L24 41 9 32.5v-17z' fill='none' stroke='%2352d9ff' stroke-width='3'/%3E%3Ccircle cx='24' cy='24' r='5' fill='%23ff8b5e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="ambient" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 40 40" fill="none">
+        <defs>
+          <linearGradient id="brandCore" x1="10" y1="10" x2="30" y2="31" gradientUnits="userSpaceOnUse">
+            <stop stop-color="var(--cal)"/>
+            <stop offset="1" stop-color="var(--truth)"/>
+          </linearGradient>
+        </defs>
+        <path d="M20 3.6 34.4 11.8v16.4L20 36.4 5.6 28.2V11.8L20 3.6Z" stroke="currentColor" stroke-opacity=".22" stroke-width="1"/>
+        <path d="M20 9.2 29.5 14.7v10.6L20 30.8l-9.5-5.5V14.7L20 9.2Z" fill="url(#brandCore)" fill-opacity=".18" stroke="var(--cal)" stroke-width="1.1" stroke-linejoin="round"/>
+        <path d="M10.5 14.7 20 20.2l9.5-5.5M20 20.2v10.6" stroke="currentColor" stroke-opacity=".55" stroke-width=".9" stroke-linejoin="round"/>
+        <circle cx="20" cy="20.2" r="2.5" fill="var(--cal)"/>
+        <path d="M5.6 11.8 20 20.2l14.4-8.4M20 20.2v16.2" stroke="currentColor" stroke-opacity=".2" stroke-width=".8"/>
+      </svg>
+    </div>
+    <div class="brand-copy">
+      <div class="brand-name">DeepMyo<span>-3D</span></div>
+      <div class="brand-sub">Quantitative fibrosis imaging workstation</div>
+    </div>
+  </div>
+
+  <div class="case-switch">
+    <span class="case-switch-label">Benchmark case</span>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Benchmark cases"></div>
+  </div>
+
+  <div class="top-right">
+    <div class="disclaimer" title="Research prototype. Synthetic data, not for clinical use."><i></i><span>Research prototype <b>·</b> Synthetic data <b>·</b> Not for clinical use</span></div>
+    <div class="theme-toggle" id="themeSeg" role="group" aria-label="Colour theme">
+      <button type="button" data-theme="light" title="Light theme" aria-label="Light theme">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="2.9" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M8 1.3v1.5M8 13.2v1.5M1.3 8h1.5M13.2 8h1.5M3.3 3.3l1.1 1.1M11.6 11.6l1.1 1.1M12.7 3.3l-1.1 1.1M4.4 11.6l-1.1 1.1" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+        </svg>
+        <span>Light</span>
+      </button>
+      <button type="button" data-theme="dark" class="on" title="Dark theme" aria-label="Dark theme">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M12.8 9.9A5.3 5.3 0 0 1 6.1 3.2a5.3 5.3 0 1 0 6.7 6.7Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+        </svg>
+        <span>Dark</span>
+      </button>
+    </div>
+    <button class="btn print-btn" id="printBtn" type="button" title="Print a one-page plate">
+      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M4.5 6V2.7h7V6M4.5 11.3H3.3A1.2 1.2 0 0 1 2.1 10V7.1a1.2 1.2 0 0 1 1.2-1.1h9.4A1.2 1.2 0 0 1 13.9 7v2.9a1.2 1.2 0 0 1-1.2 1.2h-1.2" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>
+        <rect x="4.5" y="9.5" width="7" height="3.8" rx=".8" stroke="currentColor" stroke-width="1.25"/>
+      </svg>
+      <span>Print plate</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- ---------------- left: study and acquisition controls ---------------- -->
+  <aside class="col left" aria-label="Study and acquisition controls">
+    <section class="card case-card">
+      <div class="card-head">
+        <span class="eyebrow">Active study</span>
+        <span class="pill">In silico benchmark</span>
+      </div>
+      <h2 class="case-name" id="caseName">&mdash;</h2>
+      <p class="case-sub" id="caseSub">&mdash;</p>
+      <dl class="meta">
+        <div><dt>Field of view</dt><dd id="mDomain">&mdash;</dd></div>
+        <div><dt>Voxel grid</dt><dd id="mGrid">&mdash;</dd></div>
+        <div><dt>Valid voxels</dt><dd id="mVoxels">&mdash;</dd></div>
+        <div><dt>Ground truth</dt><dd id="mGt">&mdash;</dd></div>
+        <div class="wide"><dt>Diffusivity D<sub>&#8741;</sub></dt><dd id="mUnits">&mdash;</dd></div>
+      </dl>
+    </section>
+
+    <section class="card controls-card">
+      <div class="card-head">
+        <h2>Exploration controls</h2>
+        <span class="card-note">Live</span>
+      </div>
+
+      <div class="control-block">
+        <div class="slider-head"><span class="control-title">Depth cut</span><b id="depthVal">&mdash;</b></div>
+        <input type="range" id="depthSlider" min="0" max="7" value="7" aria-label="3D depth cut">
+        <div class="scale-row"><span>Surface</span><span>Interior</span></div>
+        <p class="fine" id="depthNote">&mdash;</p>
+      </div>
+
+      <div class="control-block">
+        <div class="slider-head"><span class="control-title">Threshold on D<sub>&#8741;</sub></span><b id="thrVal">&mdash;</b></div>
+        <input type="range" id="thrSlider" class="thr-range" min="0" max="1" step="0.001" value="0" aria-label="Threshold on diffusivity">
+        <div class="thr-foot">
+          <span class="tag" id="thrTag">Pipeline mask</span>
+          <button class="link" id="resetThr" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div class="toggle-grid">
+        <label class="switch-row">
+          <span><b>Ground-truth contour</b><small>Dashed outline on axial section</small></span>
+          <input type="checkbox" id="gtToggle" checked>
+          <i aria-hidden="true"></i>
+        </label>
+        <label class="switch-row">
+          <span><b>D<sub>&#8741;</sub> heatmap</b><small>Intensity field behind the section</small></span>
+          <input type="checkbox" id="heatToggle">
+          <i aria-hidden="true"></i>
+        </label>
+      </div>
+    </section>
+
+    <section class="card boundary-card">
+      <div class="card-head">
+        <h2>Boundary input</h2>
+        <span class="card-note">&#8706;&#937; samples</span>
+      </div>
+      <div class="surface-plate">
+        <canvas id="surfaceCanvas" class="surface"></canvas>
+      </div>
+      <p class="fine">Boundary measurements only. The interior is never used as network input.</p>
+    </section>
+
+    <section class="card note">
+      <div class="card-head">
+        <h2>Provenance</h2>
+        <span class="card-note">Reproduced</span>
+      </div>
+      <p class="fine" id="provText">&mdash;</p>
+    </section>
+  </aside>
+
+  <!-- ---------------- centre: specimen stage ---------------- -->
+  <section class="center" aria-label="3D fibrosis reconstruction">
+    <div class="stage">
+      <div class="stage-head">
+        <div class="stage-heading">
+          <span class="eyebrow">Volumetric reconstruction</span>
+          <h2 id="specimenTitle">Calibrated fibrosis</h2>
+        </div>
+        <div class="stage-tools">
+          <span class="render-chip"><i></i><b id="renderMode">WebGL</b></span>
+          <button class="icon-btn" id="resetView" type="button" title="Reset view" aria-label="Reset view">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.1 6.5A5.2 5.2 0 1 1 3 9.3" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>
+              <path d="M3 3.4v3.3h3.3" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="stage-controls">
+        <div class="control-group specimen-group">
+          <span class="control-label">Specimen</span>
+          <div class="specimen-seg" id="specimenSeg" role="group" aria-label="3D specimen">
+            <button type="button" data-specimen="raw" title="Raw network reconstruction in 3D"><i class="dot raw"></i><span>Raw</span></button>
+            <button type="button" data-specimen="cal" title="Calibrated reconstruction in 3D"><i class="dot cal"></i><span>Calibrated</span></button>
+            <button type="button" data-specimen="truth" title="Complete ground-truth specimen in 3D"><i class="dot truth"></i><span>Ground truth</span></button>
+          </div>
+        </div>
+        <div class="control-group compare-group">
+          <span class="control-label">Compare</span>
+          <div class="compare-seg" id="compareSeg" role="group" aria-label="Comparison view">
+            <button type="button" data-compare="both" title="Overlay prediction and ground truth">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="6.2" cy="8" r="4" stroke="currentColor" stroke-width="1.2"/><circle cx="9.8" cy="8" r="4" stroke="currentColor" stroke-width="1.2"/></svg>
+              <span>Overlay</span>
+            </button>
+            <button type="button" data-compare="split" title="Predictive field and ground truth side by side">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2.2" y="2.8" width="11.6" height="10.4" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M8 3.2v9.6" stroke="currentColor" stroke-width="1.2"/></svg>
+              <span>Split</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="viewer" id="viewer" data-mode="pred" data-specimen="cal">
+        <canvas id="glow3d"></canvas>
+        <canvas id="gl3d"></canvas>
+        <canvas id="c3d"></canvas>
+        <canvas id="printStage" class="print-stage" aria-hidden="true"></canvas>
+
+        <div class="viewer-hud" aria-live="polite">
+          <i class="hud-dot" aria-hidden="true"></i>
+          <div class="hud-copy">
+            <span class="hud-kicker" id="hudKicker">Calibrated field</span>
+            <span class="hud-mode" id="viewerMode">Predicted fibrosis &middot; full wall</span>
+          </div>
+        </div>
+
+        <div class="viewer-caption" aria-hidden="true">
+          <span class="fig">Fig. <b id="figNo">2</b></span>
+          <i></i>
+          <span id="figField">calibrated D<sub>&#8741;</sub></span>
+        </div>
+
+        <div class="viewer-tip" aria-hidden="true">Drag to rotate &middot; double-click to reset</div>
+        <div class="empty" id="emptyMsg" hidden>No voxels at this depth</div>
+      </div>
+
+      <div class="stage-foot">
+        <span class="stage-scale" id="viewerScale">&mdash;</span>
+        <span class="stage-legend" id="stageLegend">
+          <i class="lg pred" id="legendPred"></i><span id="stageLegendText">predicted fibrosis</span>
+          <i class="lg truth"></i><span>ground truth</span>
+          <i class="lg sens"></i><span>boundary sites</span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------------- right: quantitative readout ---------------- -->
+  <aside class="col right" aria-label="Quantitative readout">
+    <section class="card metrics-card" id="metricCard">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Quantitative readout</span>
+          <h2 id="metricTitle">Dice agreement</h2>
+        </div>
+        <span class="section-note" id="metricContext">Calibrated vs ground truth</span>
+      </div>
+
+      <div class="metric-hero">
+        <div class="hero-main">
+          <span class="hero-label">Dice similarity</span>
+          <div class="hero-value-row">
+            <b id="mDice">&mdash;</b>
+            <span class="hero-delta" id="mDelta">&mdash;</span>
+          </div>
+          <span class="hero-sub" id="mChip">&mdash;</span>
+        </div>
+        <div class="dice-compare" id="diceCompare" aria-label="Dice similarity by specimen">
+          <button type="button" class="dbar" data-specimen="raw" title="Inspect the Raw 3D specimen">
+            <span class="dbar-name"><i class="db-dot raw"></i>Raw</span>
+            <span class="dbar-track"><i id="dbRaw"></i></span>
+            <em id="dbValRaw">&mdash;</em>
+          </button>
+          <button type="button" class="dbar" data-specimen="cal" title="Inspect the Calibrated 3D specimen">
+            <span class="dbar-name"><i class="db-dot cal"></i>Calibrated</span>
+            <span class="dbar-track"><i id="dbCal"></i></span>
+            <em id="dbValCal">&mdash;</em>
+          </button>
+          <button type="button" class="dbar" data-specimen="truth" title="Inspect the Ground Truth 3D specimen">
+            <span class="dbar-name"><i class="db-dot truth"></i>Ground truth</span>
+            <span class="dbar-track"><i id="dbTruth"></i></span>
+            <em id="dbValTruth">&mdash;</em>
+          </button>
+        </div>
+      </div>
+
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="mc-head"><span>Precision</span><i></i></div>
+          <b id="mPrec">&mdash;</b>
+          <div class="mc-track"><i data-mc="precision"></i><b data-mcmark="precision"></b></div>
+          <small><span>Raw</span><em id="rPrec">&mdash;</em></small>
+        </div>
+        <div class="metric-card">
+          <div class="mc-head"><span>Recall</span><i></i></div>
+          <b id="mRec">&mdash;</b>
+          <div class="mc-track"><i data-mc="recall"></i><b data-mcmark="recall"></b></div>
+          <small><span>Raw</span><em id="rRec">&mdash;</em></small>
+        </div>
+        <div class="metric-card" title="Predicted scar volume as a share of wall voxels">
+          <div class="mc-head"><span>Volume</span><i></i></div>
+          <b id="mVol">&mdash;</b>
+          <div class="mc-track"><i data-mc="volume"></i><b data-mcmark="volume"></b></div>
+          <small><span>Raw</span><em id="rVol">&mdash;</em></small>
+        </div>
+        <div class="metric-card">
+          <div class="mc-head"><span>Volume error</span><i></i></div>
+          <b id="mVolErr">&mdash;</b>
+          <div class="mc-track"><i data-mc="volumeError"></i><b data-mcmark="volumeError"></b></div>
+          <small><span>Raw</span><em id="rVolErr">&mdash;</em></small>
+        </div>
+        <div class="metric-card">
+          <div class="mc-head"><span>Centroid error</span><i></i></div>
+          <b id="mCent">&mdash;</b>
+          <div class="mc-track"><i data-mc="centroid"></i><b data-mcmark="centroid"></b></div>
+          <small><span>Raw</span><em id="rCent">&mdash;</em></small>
+        </div>
+        <div class="metric-card">
+          <div class="mc-head"><span>D<sub>&#8741;</sub> MAE</span><i></i></div>
+          <b id="mMae">&mdash;</b>
+          <div class="mc-track"><i data-mc="mae"></i><b data-mcmark="mae"></b></div>
+          <small><span>Raw</span><em id="rMae">&mdash;</em></small>
+        </div>
+      </div>
+
+      <div class="mode-tag" id="modeTag">&mdash;</div>
+
+      <div class="chart-head">
+        <div class="chart-title-wrap">
+          <span class="chart-title" id="chartTitle">Recall across depth</span>
+          <span class="chart-legend"><i class="ln cal"></i>Calibrated <i class="ln raw"></i>Raw</span>
+        </div>
+        <div class="mini-seg" id="chartSeg" role="group" aria-label="Chart metric">
+          <button type="button" data-metric="dice">Dice</button>
+          <button type="button" data-metric="recall" class="on">Recall</button>
+          <button type="button" data-metric="precision">Precision</button>
+        </div>
+      </div>
+      <div class="plot-wrap">
+        <canvas id="layerChart" class="chart" aria-label="Metric across depth; click to inspect a layer"></canvas>
+      </div>
+      <div class="chart-hint"><span>Depth profile</span><span>Click a layer to move the depth cut</span></div>
+    </section>
+
+    <section class="card slice-card">
+      <div class="slice-head">
+        <div>
+          <span class="eyebrow">Cross-section</span>
+          <h2>Axial section</h2>
+          <div class="slice-sub" id="sliceSub">&mdash;</div>
+        </div>
+        <div class="legend">
+          <span class="sw"></span><span id="sliceLegendText">predicted</span>
+          <span class="ln2"></span><span class="ln2-text">truth</span>
+        </div>
+      </div>
+
+      <div class="slice-plate">
+        <canvas id="sliceCanvas" class="slice"></canvas>
+      </div>
+
+      <div class="compare-head">
+        <span>Field comparison</span>
+        <span id="compareSub">&mdash;</span>
+      </div>
+      <div class="compare-row" id="compareRow">
+        <button type="button" class="cmp" data-field="raw" title="Show the Raw specimen">
+          <canvas id="cmpRaw"></canvas>
+          <span><i class="db-dot raw"></i>Raw</span>
+        </button>
+        <button type="button" class="cmp" data-field="cal" title="Show the Calibrated specimen">
+          <canvas id="cmpCal"></canvas>
+          <span><i class="db-dot cal"></i>Calibrated</span>
+        </button>
+        <button type="button" class="cmp truth" data-field="truth" title="Show the Ground Truth specimen">
+          <canvas id="cmpTruth"></canvas>
+          <span><i class="db-dot truth"></i>Ground truth</span>
+        </button>
+      </div>
+      <p class="fine" id="sliceNote">&mdash;</p>
+    </section>
+  </aside>
+</main>
+
+<footer>
+  <div class="strip-panel">
+    <div class="strip-intro">
+      <span class="eyebrow">Depth series</span>
+      <div class="strip-title">Surface <span>&rarr;</span> interior</div>
+      <div class="strip-note" id="stripNote">Click a layer to move the depth cut and synchronise the axial section.</div>
+    </div>
+    <div class="strip" id="strip"></div>
+    <div class="strip-meta">
+      <b id="stripCount">8 layers</b>
+      <small>z in mm</small>
+    </div>
+  </div>
+</footer>
+
+<script src="data/matlab.js"></script>
+<script src="data/opencarp.js"></script>
+<script src="js/render.js"></script>
+<script src="js/scene3d.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
